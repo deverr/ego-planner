@@ -1,0 +1,24 @@
+{
+  "first": {
+    "flights": 20800,
+    "traces": 256,
+    "independent_replays": 160,
+    "max_abs_replay_error_N": 1.9864665468105613e-13,
+    "maps": 240
+  },
+  "variable_": {
+    "flights": 14000,
+    "traces": 220,
+    "independent_replays": 176,
+    "max_abs_replay_error_N": 8.527623052145827e-13,
+    "maps": 140
+  },
+  "holdout_": {
+    "flights": 12000,
+    "traces": 180,
+    "independent_replays": 144,
+    "max_abs_replay_error_N": 8.553158181712206e-13,
+    "maps": 120
+  },
+  "weights_sha256": "9b6c6693bf9a25c0663e3a0523a52d388bba975ec4284cefbef0134254186349"
+}
