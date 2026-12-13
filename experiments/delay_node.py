@@ -25,6 +25,7 @@ class DelayRelay(object):
         cls = TYPES[args.type]
         self.delay = args.delay_ms / 1000.0
         self.jitter = args.jitter_ms / 1000.0
+        self.rng = random.Random(args.seed if args.seed >= 0 else None)
         self.heap = []          # (release_time, seq, msg)
         self.seq = 0
         self.last_release = 0.0
@@ -49,7 +50,7 @@ class DelayRelay(object):
         d = self.delay
         if self.jitter > 0.0:
             # 每条消息独立抽样：这才是真实链路的形态（固定时延是它的特例）
-            d = max(0.0, d + random.uniform(-self.jitter, self.jitter))
+            d = max(0.0, d + self.rng.uniform(-self.jitter, self.jitter))
         self.seq += 1
         release = rospy.Time.now().to_sec() + d
         # 保持发布顺序单调：下游按时间戳做插值，乱序会让指标算错
@@ -71,6 +72,7 @@ def main():
     ap.add_argument("--delay-ms", type=float, default=0.0)
     ap.add_argument("--jitter-ms", type=float, default=0.0,
                     help="每条消息在 base 上下的均匀抖动幅度")
+    ap.add_argument("--seed", type=int, default=-1, help="negative: random seed")
     args, _ = ap.parse_known_args()
 
     rospy.init_node("delay_relay_" + args.type)

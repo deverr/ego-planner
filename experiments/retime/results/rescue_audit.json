@@ -1,0 +1,20 @@
+{
+  "tasks": 1200,
+  "max_score_difference_m": 1.999962695453661e-14,
+  "max_state_differences": {
+    "actual": 0.0,
+    "gap": 0.0,
+    "age": 0.0,
+    "ex": 0.0,
+    "ey": 0.0,
+    "cross_ms": 0.0,
+    "fork_x": 0.0,
+    "fork_y": 0.0
+  },
+  "selection_us": {
+    "0.5": 89.1695,
+    "0.95": 123.51654999999997,
+    "0.99": 2029.9656499999996
+  },
+  "model_sha256": "9b6c6693bf9a25c0663e3a0523a52d388bba975ec4284cefbef0134254186349"
+}

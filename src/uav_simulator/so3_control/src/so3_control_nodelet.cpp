@@ -7,6 +7,9 @@
 #include <ros/ros.h>
 #include <sensor_msgs/Imu.h>
 #include <so3_control/SO3Control.h>
+#include <so3_control/age_residual.h>
+#include <std_msgs/Float64.h>
+#include <memory>
 #include <std_msgs/Bool.h>
 #include <tf/transform_datatypes.h>
 
@@ -39,6 +42,11 @@ private:
   void imu_callback(const sensor_msgs::Imu& imu);
 
   SO3Control      controller_;
+  std::unique_ptr<odom_age::Predictor> predictor_;
+  std::unique_ptr<odom_age::Residual> residual_;
+  double mass_;
+  ros::Publisher age_pub_;
+  ros::Time last_use_;
   ros::Publisher  so3_command_pub_;
   ros::Subscriber odom_sub_;
   ros::Subscriber position_cmd_sub_;
@@ -61,7 +69,34 @@ private:
 void
 SO3ControlNodelet::publishSO3Command(void)
 {
-  controller_.calculateControl(des_pos_, des_vel_, des_acc_, des_yaw_,
+  Eigen::Vector3d target = des_vel_;
+  if (predictor_)
+  {
+    const ros::Time now = ros::Time::now();
+    if (now < last_use_) {
+      predictor_->reset();
+      if (residual_) residual_->reset();
+    }
+    last_use_ = now;
+    if (!predictor_->ready()) return;
+    const auto predicted = predictor_->predict(now.toSec());
+    controller_.setPosition(predicted.p);
+    controller_.setVelocity(predicted.v);
+    if (residual_ && kv_.minCoeff() > 1e-6 && mass_ > 0 && des_acc_.allFinite()
+        && des_pos_.allFinite() && des_vel_.allFinite())
+    {
+      target += mass_ * residual_->correction(now.toSec()).cwiseQuotient(kv_);
+      residual_->record(now.toSec(), des_acc_ +
+          (kx_.cwiseProduct(des_pos_-predicted.p) + kv_.cwiseProduct(target-predicted.v))/mass_);
+    }
+    if (age_pub_.getNumSubscribers())
+    {
+      std_msgs::Float64 age;
+      age.data = 1000.0 * (now.toSec() - predictor_->stamp());
+      age_pub_.publish(age);
+    }
+  }
+  controller_.calculateControl(des_pos_, target, des_acc_, des_yaw_,
                                des_yaw_dot_, kx_, kv_);
 
   const Eigen::Vector3d&    force       = controller_.getComputedForce();
@@ -128,6 +163,19 @@ SO3ControlNodelet::odom_callback(const nav_msgs::Odometry::ConstPtr& odom)
                                  odom->twist.twist.linear.y,
                                  odom->twist.twist.linear.z);
 
+  if (predictor_)
+  {
+    const ros::Time now = ros::Time::now();
+    if (now < last_use_) {
+      predictor_->reset();
+      if (residual_) residual_->reset();
+      last_use_ = now;
+    }
+    if (odom->header.stamp.isZero() || odom->header.stamp > now ||
+        !predictor_->observe({odom->header.stamp.toSec(), position, velocity}))
+      return;
+    if (residual_) residual_->observe({odom->header.stamp.toSec(), position, velocity});
+  }
   current_yaw_ = tf::getYaw(odom->pose.pose.orientation);
 
   controller_.setPosition(position);
@@ -189,13 +237,29 @@ SO3ControlNodelet::onInit(void)
 {
   ros::NodeHandle n(getPrivateNodeHandle());
 
+  // No parameter keeps the upstream controller path. Explicit "raw" uses
+  // the same timestamp checks and telemetry as the other experimental arms.
+  std::string compensation;
+  n.param("age_compensation", compensation, std::string("off"));
+  if (compensation != "off")
+  {
+    const auto split = compensation.find('+');
+    if (split != std::string::npos)
+    {
+      if (compensation.substr(split) != "+lp")
+        throw std::invalid_argument("ROS experiment allows only the filtered +lp residual");
+      residual_.reset(new odom_age::Residual(true));
+    }
+    predictor_.reset(new odom_age::Predictor(odom_age::mode(compensation.substr(0, split))));
+    age_pub_ = n.advertise<std_msgs::Float64>("input_age_ms", 10);
+  }
+
   std::string quadrotor_name;
   n.param("quadrotor_name", quadrotor_name, std::string("quadrotor"));
   frame_id_ = "/" + quadrotor_name;
 
-  double mass;
-  n.param("mass", mass, 0.5);
-  controller_.setMass(mass);
+  n.param("mass", mass_, 0.5);
+  controller_.setMass(mass_);
 
   n.param("use_external_yaw", use_external_yaw_, true);
 
@@ -239,7 +303,7 @@ SO3ControlNodelet::onInit(void)
                          ros::TransportHints().tcpNoDelay());
 }
 
-#include <pluginlib/class_list_macros.h>
+#include <pluginlib/class_list_macros.hpp>
 //PLUGINLIB_DECLARE_CLASS(so3_control, SO3ControlNodelet, SO3ControlNodelet,
 //                        nodelet::Nodelet);
 PLUGINLIB_EXPORT_CLASS(SO3ControlNodelet, nodelet::Nodelet);

@@ -17,6 +17,7 @@
   <arg name="p_num" default="200"/>
   <arg name="min_dist" default="1.2"/>
   <arg name="odometry_topic"/>
+  <arg name="age_compensation" default="off"/>
   <arg name="odom_ctrl_topic" default="/visual_slam/odom"/>
 
   <!-- There are two kinds of maps you can choose, just comment out the one you don’t need like the follow. Have a try. /-->
@@ -105,6 +106,7 @@
         <rosparam file="$(find so3_control)/config/gains_hummingbird.yaml"/>
         <rosparam file="$(find so3_control)/config/corrections_hummingbird.yaml"/>
         <param name="mass" value="0.98"/>
+        <param name="age_compensation" value="$(arg age_compensation)"/>
         <param name="use_angle_corrections " value="false"/>
         <param name="use_external_yaw "      value="false"/>
         <param name="gains/rot/z" value="1.0"/>    

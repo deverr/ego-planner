@@ -15,8 +15,11 @@
   <arg name="map_size_x" value="40.0"/>
   <arg name="map_size_y" value="40.0"/>
   <arg name="map_size_z" value="3.0"/>
-  <!-- 消费方（规划器/控制器）统一读延迟后的里程计 -->
-  <arg name="odom_topic" value="/delayed/odom"/>
+  <!-- Defaults retain the earlier all-path timing experiment. -->
+  <arg name="control_only" default="false"/>
+  <arg name="age_compensation" default="off"/>
+  <arg name="jitter_seed" default="-1"/>
+  <arg name="odom_topic" value="$(eval '/visual_slam/odom' if arg('control_only') else '/delayed/odom')"/>
 
   <include file="$(find ego_planner)/launch/advanced_param.xml">
     <arg name="map_size_x_" value="$(arg map_size_x)"/>
@@ -85,7 +88,8 @@
     <arg name="seed" value="$(arg seed)"/>
     <arg name="fill" value="$(arg fill)"/>
     <arg name="complexity" value="$(arg complexity)"/>
-    <arg name="odom_ctrl_topic" value="$(arg odom_topic)"/>
+    <arg name="odom_ctrl_topic" value="/delayed/odom"/>
+    <arg name="age_compensation" value="$(arg age_compensation)"/>
   </include>
 
   <!-- 时延注入 -->
@@ -95,5 +99,5 @@
 
   <node pkg="ego_planner_experiments" name="odom_delay" type="delay_node.py"
         output="screen"
-        args="--type odom --in /visual_slam/odom --out /delayed/odom --delay-ms $(arg odom_delay_ms) --jitter-ms $(arg odom_jitter_ms)"/>
+        args="--type odom --in /visual_slam/odom --out /delayed/odom --delay-ms $(arg odom_delay_ms) --jitter-ms $(arg odom_jitter_ms) --seed $(arg jitter_seed)"/>
 </launch>
