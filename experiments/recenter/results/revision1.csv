@@ -1,0 +1,13 @@
+split,rule,n,hits,success,gap
+main,center,1440,108,1332,21.4071065512
+main,fasttree,1440,74,1366,22.17807184079
+main,fixed,1440,106,1334,21.49776084164
+main,once,1440,53,1387,24.93097634371
+main,tree,1440,72,1368,22.15053783684
+main,twice,1440,41,1399,26.06749821949
+exploratory_nominal,center,720,35,685,21.69392540744
+exploratory_nominal,fasttree,720,21,699,22.33469811024
+exploratory_nominal,fixed,720,33,687,21.65710892901
+exploratory_nominal,once,720,19,701,24.92670716494
+exploratory_nominal,tree,720,20,700,22.44952636984
+exploratory_nominal,twice,720,11,709,26.27618334499
