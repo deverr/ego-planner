@@ -1,6 +1,6 @@
 # 连续三门的规划与反馈时延实验
 
-[实验结果](Findings.md) · [实验协议与修订](protocol.md) · [硬件和日志](Hardware.md) · [结果图](results/overview.png)
+[实验结果](Findings.md) · [文献与贡献核查](PriorArt.md) · [实验协议与修订](protocol.md) · [硬件和日志](Hardware.md) · [结果图](results/overview.png)
 
 沿用用户复现的 [ZJU FAST Lab EGO-Planner](https://github.com/ZJU-FAST-Lab/ego-planner)、原 SO(3) 控制器和四旋翼动力学。直接调用 [GCOPTER](https://github.com/ZJU-FAST-Lab/GCOPTER) 中的优化器和 MINCO，原始头文件、许可证与哈希在 third_party。研究增量包括连续穿门与消息回放、门心约束样条、两次因果修正的迁移、外部方法适配和配对评估。未改原始 ROS 启动项。
 
