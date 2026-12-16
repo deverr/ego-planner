@@ -1,0 +1,4 @@
+check cases 540 (skipped 0 invalid anchors), exact-start worst error 0.000000000 mm
+  causal belief, delay   0 ms: mean |B error| y 0.116 mm, z 0.008 mm
+  causal belief, delay  50 ms: mean |B error| y 0.119 mm, z 0.011 mm
+  causal belief, delay 100 ms: mean |B error| y 1.021 mm, z 0.093 mm

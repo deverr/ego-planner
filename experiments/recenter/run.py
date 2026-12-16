@@ -22,7 +22,7 @@ with (out/'master.log').open('w') as m,(out/'solver.log').open('w') as log:
             except OSError: pass
             time.sleep(.05)
         else: raise RuntimeError('master did not start')
-        subprocess.run([str(root/'build'/{'1':'live','screen':'screen'}.get(os.getenv('LIVE'),'online')),*sys.argv[1:3],str(out),*sys.argv[4:]],stdout=log,check=True)
+        subprocess.run([str(root/'build'/{'1':'live','screen':'screen','model':'model','prior':'prior','detect':'detect','ood':'ood','filt':'filt','oodfilt':'oodfilt','blend':'blend'}.get(os.getenv('LIVE'),'online')),*sys.argv[1:3],str(out),*sys.argv[4:]],stdout=log,check=True)
     finally:
         master.terminate()
         master.wait(timeout=10)

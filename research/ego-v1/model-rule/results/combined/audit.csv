@@ -1,0 +1,6 @@
+rule,run,n,max_diff
+center,build/prior_test,4320,0.0
+model_twice,build/prior_test,4320,0.0
+twice,build/prior_test,4320,0.0
+center,build/detect_test,4320,0.0
+twice,build/detect_test,4320,0.0

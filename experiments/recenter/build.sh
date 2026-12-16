@@ -14,6 +14,13 @@ for dir in "$S"/{so3_quadrotor_simulator,Utils/uav_utils,so3_control}/include;do
 bin=online
 if [[ ${1:-} == screen ]]; then bin=screen; incl+=(-DLIVE -DSCREEN); fi
 if [[ ${1:-} == live ]]; then bin=live; incl+=(-DLIVE); fi
+if [[ ${1:-} == model ]]; then bin=model; incl+=(-DLIVE -DMODEL); fi
+if [[ ${1:-} == prior ]]; then bin=prior; incl+=(-DLIVE -DMODEL -DPRIOR); fi
+if [[ ${1:-} == detect ]]; then bin=detect; incl+=(-DLIVE -DMODEL -DDETECT); fi
+if [[ ${1:-} == ood ]]; then bin=ood; incl+=(-DLIVE -DMODEL -DOOD); fi
+if [[ ${1:-} == filt ]]; then bin=filt; incl+=(-DLIVE -DMODEL -DFILT); fi
+if [[ ${1:-} == oodfilt ]]; then bin=oodfilt; incl+=(-DLIVE -DMODEL -DOOD -DFILT); fi
+if [[ ${1:-} == blend ]]; then bin=blend; incl+=(-DLIVE -DMODEL -DOOD -DBLEND); fi
 incl+=(-I"$PWD/experiments/disturbance" "-I$PWD/experiments/retime")
 g++ -O2 -std=c++17 "${incl[@]}" -I"$F/build" -I$S/so3_quadrotor_simulator/include/ode -c "$F/simulate.cpp" -o "$F/build/$bin.o"
 g++ -L"$R/lib/x86_64-linux-gnu" -o "$F/build/$bin" "$F/build/$bin.o" "$O/build/bridge.o" \
